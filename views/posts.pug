@@ -33,7 +33,7 @@ html(lang="ja")
                 i.bi-patch-check-fill.ms-1
             - const tooltipTitle = `<small>${post.absoluteCreatedAt}</small>`
             small.card-text.float-end(data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title=tooltipTitle) #{post.relativeCreatedAt}
-          p.card-text.lead #{post.content}
+          p.card-text.lead!= post.safeContent
           div.mt-3
             - const isLiked = post.likes.some(like => like.user === user)
 
@@ -69,6 +69,30 @@ html(lang="ja")
                 div.mb-2
                   strong #{reply.postedBy}
                   p.mb-0.ms-2 #{reply.content}
+
+                  // 返信への返信フォーム
+                  form(method="post" action="/posts/reply").ms-3
+                    input(type="hidden" name="postId" value=post.id)
+                    input(type="hidden" name="parentReplyId" value=reply.id)
+                    input(type="hidden" name="oneTimeToken" value=oneTimeToken)
+
+                    div.input-group.input-group-sm
+                      input.form-control(
+                        type="text"
+                        name="content"
+                        placeholder="この返信に返信..."
+                        maxlength="1000"
+                        required
+                      )
+                      button.btn.btn-outline-primary(type="submit")
+                        | 返信
+
+                  // この返信に対する返信一覧
+                  each child in reply.childReplies
+                    div.ms-4.mt-2.border-start.ps-3
+                      strong #{child.postedBy}
+                      p.mb-0 #{child.content}
+
                   small.text-muted.ms-2
                     #{dayjs(reply.createdAt).format('YYYY/MM/DD HH:mm')}
         - const isDeletable = (user === post.postedBy || user === 'admin')
